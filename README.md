@@ -13,7 +13,7 @@ Do the stores fall into distinct groups, and what separates them? The answer can
 ## Pipeline
 
 ```mermaid
-flowchart LR
+flowchart TB
     A[Load data] --> B[Explore]
     B --> C[Impute and encode]
     C --> D[Scale]
