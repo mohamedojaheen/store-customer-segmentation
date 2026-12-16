@@ -1,6 +1,6 @@
 # Store Customer Segmentation
 
-**An end-to-end data-mining study that groups 150 retail stores by purchasing behaviour.**
+**A data-mining study of 150 retail stores, including a re-check that overturned its first conclusion.**
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white)
 
@@ -51,7 +51,16 @@ Two clusters is clearly best.
 
 ![Basket size by segment](docs/basket-by-cluster.png)
 
-**Reading it:** the second segment sells more and has larger baskets. Two different algorithms agreeing is good evidence the split is real, while a silhouette near 0.43 means the edge between groups is soft.
+## Important: what these segments really are
+
+Re-checking the notebook showed that the two segments are **exactly a split by average basket size**. The basket column was added back without scaling, so its values in dollars outweighed the other 27 features, which had no measurable effect.
+
+| Version | Silhouette | Match with a basket-only split |
+|---|---|---|
+| Basket left in dollars (as in the notebook) | 0.47 | 1.00 (identical) |
+| Basket scaled like every other column | 0.15 | 0.03 (unrelated) |
+
+So the honest conclusion is: stores split cleanly by basket size, but **on all their attributes together they do not form clear groups**. Two algorithms agreeing did not catch this, because both received the same unscaled column. `scaling_check.py` reproduces the table (it also drops the duplicated category columns). The notebook is kept as submitted.
 
 ## Run it
 
@@ -60,12 +69,13 @@ git clone https://github.com/mohamedojaheen/store-customer-segmentation.git
 cd store-customer-segmentation
 pip install -r requirements.txt notebook
 jupyter notebook store_segmentation.ipynb
+python scaling_check.py
 ```
 
 The course dataset is not included. Put `StoresData.xlsx` (sheet `Stores-Data`) beside the notebook.
 
 ## Limitations and next steps
 
-- Some categories end up encoded twice, which over-weights them. Dropping the duplicates is the first fix.
+- The notebook's feature table also encodes some categories twice.
 - A train/test split adds little to unsupervised clustering; stability across resamples would say more.
-- Next: compare Gaussian mixtures and DBSCAN, and explain segments with per-feature contributions.
+- Next: scale everything, try mixed-type methods such as k-prototypes, and report when no structure is found.
